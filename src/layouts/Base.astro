@@ -1,0 +1,64 @@
+---
+import '@fontsource/gravitas-one';
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { business as b } from '../data/business.js';
+
+interface Props { title: string; description?: string; jsonLd?: object }
+const { title, description = b.description, jsonLd } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${base}/og.jpg`, Astro.site).href;
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const place = {
+  '@context': 'https://schema.org',
+  '@type': ['BarOrPub', 'Restaurant'],
+  '@id': `${b.site}#business`,
+  name: b.name,
+  description: b.description,
+  url: b.site,
+  telephone: b.phone,
+  image: og,
+  priceRange: '$',
+  paymentAccepted: 'Cash, Credit Card, Debit Card',
+  servesCuisine: ['Pizza', 'Bar Food'],
+  address: { '@type': 'PostalAddress', streetAddress: b.street, addressLocality: b.city, addressRegion: b.region, postalCode: b.zip, addressCountry: 'US' },
+  geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng },
+  openingHoursSpecification: b.hours.flatMap((h, i) => {
+    if (!h) return [];
+    const close = h[1] === '24:00' ? '23:59' : `${String(Number(h[1].slice(0, 2)) % 24).padStart(2, '0')}${h[1].slice(2)}`;
+    return [{ '@type': 'OpeningHoursSpecification', dayOfWeek: days[i], opens: h[0], closes: close }];
+  }),
+  sameAs: [b.facebook],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href={`${base}/favicon.png`} />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    <meta name="theme-color" content="#101213" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={b.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(place)} />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+  </body>
+</html>

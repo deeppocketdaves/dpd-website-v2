@@ -1,0 +1,50 @@
+:root {
+  color-scheme: dark;
+  /* Taken from the room: flat black, battleship grey, whitewash, cloth, bar top. */
+  --black: #121415;
+  --ship-deep: #22282b;
+  --ship: #3c4447;
+  --white: #ede8dd;
+  --dim: #a7aca9;
+  --cloth: #0b5c9e;
+  --cloth-deep: #07406f;
+  --teal: #21cdb8;
+  --wood: #c98443;
+  --line: rgb(237 232 221 / .13);
+  --line-strong: rgb(237 232 221 / .3);
+
+  --display: 'Gravitas One', 'Rockwell Extra Bold', 'Rockwell', serif;
+  --text: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+
+  --rail: 76px;
+  --gutter: clamp(20px, 3.4vw, 56px);
+  --pad: clamp(80px, 10vw, 160px);
+}
+@media (max-width: 1099px) { :root { --rail: 0px; } }
+
+*, ::before, ::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 68px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--black); color: var(--white); font: 400 17.5px/1.6 var(--text); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+img { max-width: 100%; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; border-radius: 3px; }
+::selection { background: var(--teal); color: #04110f; }
+p { margin: 0; text-wrap: pretty; }
+
+h1, h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; margin: 0; line-height: .98; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: clamp(36px, 6.3vw, 104px); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; top: 8px; left: 8px; z-index: 50; background: var(--white); color: #111; padding: 12px 18px; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+.band { position: relative; padding: var(--pad) var(--gutter) var(--pad) calc(var(--gutter) + var(--rail)); }
+.lead { font-size: clamp(18px, 1.55vw, 23px); line-height: 1.5; max-width: 36em; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 26px; background: var(--white); color: #111314; font-weight: 650; font-size: 16.5px; text-decoration: none; border: 1.5px solid var(--white); border-radius: 3px; transition: background-color .2s, border-color .2s, color .2s; }
+.btn:hover { background: var(--teal); border-color: var(--teal); }
+.btn.ghost { background: transparent; color: var(--white); border-color: var(--line-strong); }
+.btn.ghost:hover { border-color: var(--teal); color: var(--teal); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

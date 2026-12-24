@@ -1,0 +1,442 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Ball from '../components/Ball.astro';
+import PoolTable from '../components/PoolTable.astro';
+import Building from '../components/Building.astro';
+import crowd from '../assets/crowd-bokeh.webp';
+import brick from '../assets/brick.svg?url';
+import pizza from '../assets/pizza.webp';
+import bar from '../assets/bar.jpg';
+import dave from '../assets/dave.jpg';
+import posterWide from '../assets/hero-wide.webp';
+import posterTall from '../assets/hero-tall.webp';
+import w1 from '../assets/winners/w1.jpg';
+import w2 from '../assets/winners/w2.jpg';
+import w4 from '../assets/winners/w4.jpg';
+import w8 from '../assets/winners/w8.jpg';
+import w9 from '../assets/winners/w9.jpg';
+import w10 from '../assets/winners/w10.jpg';
+import { business as b, directions } from '../data/business.js';
+import { menu } from '../data/menu.js';
+import { faq } from '../data/faq.js';
+import { grouped } from '../utils/hours.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pizzas = menu.find((m) => m.id === 'pizza')!.items;
+const hours = grouped(b.hours);
+const winners = [
+  { src: w9, alt: 'Two winners holding up one finger, with their winnings fanned out on the table' },
+  { src: w4, alt: 'Two players, one holding a fan of twenties' },
+  { src: w2, alt: 'First and second place standing at the rail' },
+  { src: w10, alt: 'Three players shaking hands over the prize money' },
+  { src: w8, alt: 'A player holding up three fingers behind a row of cash', pos: '50% 78%' },
+  { src: w1, alt: 'Two winners with their cash at the end of the table' },
+];
+const stops = [
+  ['hall', 'Tables'], ['leagues', 'Leagues'], ['tournaments', 'Tournaments'], ['kitchen', 'Kitchen'],
+  ['bar', 'Bar'], ['family', 'Family'], ['rules', 'House rules'], ['visit', 'Visit'],
+];
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(`${b.street}, ${b.city}, ${b.region} ${b.zip}`)}&output=embed`;
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+<Base title="Deep Pocket Dave’s | Paducah’s only pool hall" jsonLd={faqLd}>
+  <nav class="rack" aria-label="Sections">
+    {stops.map(([id, name], i) => (
+      <a href={`#${id}`} data-stop={id}><Ball n={i + 1} size={34} /><span>{name}</span></a>
+    ))}
+  </nav>
+
+  <section class="hero" data-hero>
+    <picture>
+      <source media="(max-aspect-ratio: 19/20)" srcset={posterTall.src} width={posterTall.width} height={posterTall.height} />
+      <img class="poster" src={posterWide.src} width={posterWide.width} height={posterWide.height} alt="" fetchpriority="high" />
+    </picture>
+    <canvas data-table data-crowd={crowd.src} aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <h1>Paducah’s only pool hall</h1>
+    <div class="turn" data-turn hidden>
+      <span data-hint>Your shot. Tap the cloth.</span>
+      <button type="button" data-pause aria-pressed="false">Pause</button>
+    </div>
+    <div class="strip">
+      <p class="now"><i data-dot></i><strong data-status data-hours={JSON.stringify(b.hours)}>Open Monday to Saturday</strong></p>
+      <p class="where">{b.street}, {b.city}</p>
+      <div class="acts">
+        <a href={directions} target="_blank" rel="noopener">Get directions</a>
+        <a href={`tel:${b.tel}`}>Call {b.phone}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="motto" aria-label="Good friends, cold drinks, great pool">
+    {[['Good', 'friends.'], ['Cold', 'drinks.'], ['Great', 'pool.']].map((l, r) => <p aria-hidden="true">{l.map((w, i) => <><span style={`--i:${r * 2 + i}`}>{w}</span>{' '}</>)}</p>)}
+  </section>
+
+  <section class="band hall" id="hall">
+    <header>
+      <Ball n={1} size={72} />
+      <h2>Nine tables, 75¢ a game</h2>
+    </header>
+    <div class="floor">
+      {Array.from({ length: b.tables.sevenFoot }, (_, i) => <PoolTable feet={7} seed={i + 1} />)}
+      <div class="nine"><PoolTable feet={9} seed={9} upright /></div>
+      <p class="cap">Eight 7-foot tables</p>
+      <p class="cap">One 9-footer</p>
+    </div>
+    <dl class="facts">
+      <div><dt>No hourly rate</dt><dd>You pay by the game, with no table minimum.</dd></div>
+      <div><dt>House cues are free</dt><dd>Chalk too. Bring your own cue if you’d rather.</dd></div>
+      <div><dt>Just walk in</dt><dd>Tables are first come, first served.</dd></div>
+      <div><dt>Never played? Fine.</dt><dd>Ask a regular. They’re glad to show you.</dd></div>
+    </dl>
+  </section>
+
+  <section class="cloth">
+    <div class="split">
+      <article id="leagues">
+        <Ball n={2} size={72} />
+        <h2>Leagues</h2>
+        <p class="lead">Leagues run during the week, and every skill level is welcome. The schedule will be posted here soon.</p>
+        <p class="lead">Want in? Ask anyone behind the bar, or call.</p>
+        <a class="btn" href={`tel:${b.tel}`}>Call about leagues</a>
+      </article>
+      <article id="tournaments">
+        <Ball n={3} size={72} />
+        <h2>Tournaments</h2>
+        <p class="lead">Games, formats and nights change often, and they’re open to everyone. Come play, or come watch.</p>
+        <p class="lead">What’s coming up goes on Facebook first.</p>
+        <a class="btn" href={b.facebook} target="_blank" rel="noopener">See what’s coming up</a>
+      </article>
+    </div>
+    <div class="wall" tabindex="0" role="region" aria-label="Photos of tournament winners, scrolls sideways">
+      {winners.map((w) => (
+        <Image src={w.src} alt={w.alt} height={900} widths={[400, 700, 1000]} sizes="(max-width: 700px) 80vw, 560px" style={`aspect-ratio:${Math.max(w.src.width / w.src.height, 0.72)};object-position:${w.pos ?? '50% 50%'}`} loading="lazy" />
+      ))}
+    </div>
+    <p class="wallcap">Winners, holding up the place they took.</p>
+  </section>
+
+  <section class="band kitchen" id="kitchen">
+    <div class="pie"><Image src={pizza} alt="A hand made pepperoni and sausage pizza with one slice pulled out" widths={[600, 1000, 1500]} sizes="(max-width: 899px) 120vw, 66vw" loading="lazy" /></div>
+    <div class="order">
+      <Ball n={4} size={72} />
+      <h2>Hand made pizza</h2>
+      <p class="lead">Twelve inches, made by hand in our own kitchen. It’s open whenever the bar is.</p>
+      <ul>
+        {pizzas.map((p) => <li><b>{p.name}</b><span>{p.desc}</span><em>${p.price}</em></li>)}
+      </ul>
+      <p class="also">There’s more where that came from: loaded fries and tots, nachos, walking tacos, chili dogs and pretzel bites.</p>
+      <a class="btn" href={`${base}/menu/`}>See the full menu</a>
+    </div>
+  </section>
+
+  <section class="bar" id="bar">
+    <Image src={bar} alt="Looking down the long, glossy wooden bar toward a game in progress on a blue table" widths={[900, 1600, 2600]} sizes="(max-width: 899px) 200vw, 100vw" loading="lazy" />
+    <div class="pour">
+      <Ball n={5} size={72} />
+      <h2>Take a seat at the bar</h2>
+      <p class="lead">It’s a big slab of real wood with a clear view of the tables. Bottles and cans are $4, and a bucket of five is $18.75.</p>
+    </div>
+  </section>
+
+  <section class="band family" id="family" style={`--brick:url("${brick}")`}>
+    <figure>
+      <Picture src={dave} formats={['webp']} alt="Dave Neill leaning on a pool table in his pool hall" widths={[480, 800, 941]} sizes="(max-width: 899px) 92vw, 42vw" loading="lazy" />
+      <figcaption>Dave Neill, owner</figcaption>
+    </figure>
+    <div class="story">
+      <Ball n={6} size={72} />
+      <h2>Family isn’t just blood</h2>
+      <blockquote>
+        <p>First and foremost, I’m a family man, married 20+ years with two great kids, plus grandchildren. I have a deep passion for billiards, and my favorite game is 9-ball.</p>
+        <p>I was blessed with the opportunity to do something for the community, share the enjoyment of pool with friends and family, and make new friends along the way. I’ll do my best to make this the go-to place for pool and throw some of the best tournaments in the area.</p>
+        <p>I predict a bumpy road, but the final product at the end will be epic!</p>
+      </blockquote>
+      <p class="aside">Around here, family also means the close friends who’ve shown they care. Dave puts everything he has into those people, and he’s as loyal as they come. Come in a few times and you’ll see it.</p>
+    </div>
+  </section>
+
+  <section class="band rules" id="rules">
+    <header>
+      <Ball n={7} size={72} />
+      <h2>House rules</h2>
+    </header>
+    <dl>{faq.map(([q, a]) => <div><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+  </section>
+
+  <section class="visit" id="visit">
+    <div class="night"><Building /></div>
+    <div class="band find">
+      <div class="addr">
+        <Ball n={8} size={72} />
+        <h2>4420 Clarks River Rd</h2>
+        <p class="lead">Paducah, Kentucky {b.zip}. Southeast of downtown, with free parking right at the door.</p>
+        <div class="row">
+          <a class="btn" href={directions} target="_blank" rel="noopener">Get directions</a>
+          <a class="btn ghost" href={`tel:${b.tel}`}>Call {b.phone}</a>
+        </div>
+      </div>
+      <div>
+      <table>
+        <caption>Hours</caption>
+        <tbody>{hours.map((h) => <tr data-days={h.days.join()}><th scope="row">{h.label}</th><td>{h.text}</td></tr>)}</tbody>
+      </table>
+      <p class="holiday">Holiday hours can differ. Check <a href={b.facebook} target="_blank" rel="noopener">Facebook</a> or call before you drive over.</p>
+      </div>
+      <iframe src={mapSrc} title={`Map to ${b.name}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { status, paducahNow } from '../utils/hours.js';
+
+  // Open or closed, by Paducah time, kept current while the page is open.
+  const sign = document.querySelector<HTMLElement>('[data-status]')!;
+  const hours = JSON.parse(sign.dataset.hours!);
+  function tellTime() {
+    const s = status(hours, new Date());
+    sign.textContent = s.text;
+    document.querySelector('[data-dot]')!.className = s.open ? 'on' : 'off';
+    const { day } = paducahNow();
+    document.querySelectorAll<HTMLElement>('[data-days]').forEach((r) => r.classList.toggle('today', r.dataset.days!.split(',').includes(String(day))));
+  }
+  tellTime();
+  setInterval(tellTime, 30000);
+
+  // Run the rack: balls leave the rail as you pass their section.
+  const stops = [...document.querySelectorAll<HTMLAnchorElement>('[data-stop]')];
+  const marks = stops.map((a) => document.getElementById(a.dataset.stop!)!);
+  const rack = document.querySelector<HTMLElement>('.rack')!;
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  let queued = false;
+  function mark() {
+    queued = false;
+    const line = innerHeight * 0.5;
+    let at = -1;
+    marks.forEach((m, i) => { if (m.getBoundingClientRect().top < line) at = i; });
+    // Leagues and tournaments share a row on wide screens: call it leagues, then tournaments.
+    if (at === 2 && marks[1].offsetTop === marks[2].offsetTop && marks[2].getBoundingClientRect().bottom > innerHeight * 0.75) at = 1;
+    stops.forEach((a, i) => {
+      a.classList.toggle('sunk', i < at);
+      if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    rack.classList.toggle('show', hero.getBoundingClientRect().bottom < innerHeight * 0.6);
+  }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+  mark();
+
+  // The live table. The poster image stands in until it's ready, and stays
+  // put for anyone who prefers less motion or is saving data.
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-table]')!;
+  const turn = document.querySelector<HTMLElement>('[data-turn]')!;
+  const pause = document.querySelector<HTMLButtonElement>('[data-pause]')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saving = (navigator as any).connection?.saveData;
+  const still = new URLSearchParams(location.search).has('still');
+  if ((!calm && !saving) || still) {
+    const begin = async () => {
+      try {
+        const [{ startHero }] = await Promise.all([
+          import('../scripts/hero-table.js'),
+          document.fonts.load('700 40px "Archivo Variable"'),
+        ]);
+        const show = startHero({
+          canvas,
+          backdrop: canvas.dataset.crowd!,
+          still,
+          onReady: () => { canvas.classList.add('live'); turn.hidden = still; },
+          onTurn: () => { document.querySelector('[data-hint]')!.textContent = 'Nice. Go again when they stop.'; },
+        });
+        pause.addEventListener('click', () => {
+          const on = pause.getAttribute('aria-pressed') !== 'true';
+          pause.setAttribute('aria-pressed', String(on));
+          pause.textContent = on ? 'Play' : 'Pause';
+          show.pause(on);
+        });
+      } catch (e) {
+        console.info('3D table unavailable, keeping the still image.', e);
+      }
+    };
+    if (document.readyState === 'complete') begin();
+    else addEventListener('load', begin, { once: true });
+  }
+</script>
+
+<style>
+  /* ---- the rail ---- */
+  .rack { position: fixed; z-index: 15; left: 0; top: 0; bottom: 0; width: var(--rail); display: grid; align-content: center; justify-items: center; gap: 14px; border-right: 1px solid var(--line); opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+  .rack.show { opacity: 1; visibility: visible; }
+  .rack a { position: relative; display: block; padding: 4px; border-radius: 50%; text-decoration: none; }
+  .rack a :global(.ball) { transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .35s; }
+  .rack a.sunk::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: #050606; box-shadow: inset 0 3px 5px #000, 0 0 0 1.5px var(--line-strong); }
+  .rack a.sunk :global(.ball) { transform: scale(.35); opacity: 0; }
+  .rack a[aria-current] :global(.ball) { transform: scale(1.3); }
+  .rack span { position: absolute; left: calc(100% + 14px); top: 50%; translate: -6px -50%; background: var(--white); color: #111; font-size: 14px; font-weight: 600; padding: 5px 11px; border-radius: 3px; white-space: nowrap; opacity: 0; pointer-events: none; transition: .2s; }
+  .rack a:hover span, .rack a:focus-visible span { opacity: 1; translate: 0 -50%; }
+  @media (max-width: 1099px), (max-height: 520px) { .rack { display: none; } }
+
+  /* ---- hero ---- */
+  .hero { position: relative; height: 100svh; min-height: 560px; max-height: 1200px; overflow: hidden; background: #0b0d0e; }
+  .poster, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; }
+  canvas { opacity: 0; transition: opacity .9s; touch-action: pan-y; }
+  canvas.live { opacity: 1; }
+  .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(11 13 14 / .82), rgb(11 13 14 / .5) 38%, transparent 62%), linear-gradient(transparent 82%, rgb(11 13 14 / .9)); }
+  h1 { position: absolute; left: 0; right: 0; top: calc(168px + (100svh - 700px) * .1); margin-inline: auto; padding-inline: var(--gutter); max-width: 13.2em; text-align: center; font-size: min(8vw, 14.2svh, 136px); pointer-events: none; text-shadow: 0 2px 40px rgb(0 0 0 / .5); }
+  .turn { position: absolute; right: var(--gutter); bottom: 92px; display: flex; align-items: center; gap: 16px; font-size: 15.5px; font-weight: 550; pointer-events: none; }
+  .turn[hidden] { display: none; }
+  .turn span { text-shadow: 0 1px 8px #000; }
+  .turn button { pointer-events: auto; min-height: 40px; padding: 4px 16px; font: 600 14.5px var(--text); color: var(--white); background: rgb(11 13 14 / .7); border: 1px solid var(--line-strong); border-radius: 3px; cursor: pointer; }
+  .turn button:hover { border-color: var(--teal); color: var(--teal); }
+  .strip { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: auto 1fr auto; align-items: stretch; background: #0e1011; border-top: 1px solid var(--line-strong); font-size: 16.5px; }
+  .strip p { display: flex; align-items: center; padding: 0 var(--gutter); min-height: 72px; }
+  .now { gap: 12px; border-right: 1px solid var(--line); }
+  .now strong { font-weight: 600; }
+  .now i { width: 11px; height: 11px; border-radius: 50%; background: var(--dim); flex: none; }
+  .now i.on { background: #41d67c; box-shadow: 0 0 0 4px rgb(65 214 124 / .2); }
+  .now i.off { background: #e0912f; }
+  .where { color: var(--dim); }
+  .acts { display: flex; }
+  .acts a { display: flex; align-items: center; justify-content: center; padding: 0 clamp(20px, 2.6vw, 40px); font-weight: 650; text-decoration: none; transition: background-color .2s, color .2s; white-space: nowrap; }
+  .acts a:first-child { background: var(--white); color: #111314; }
+  .acts a:hover { background: var(--teal); color: #04110f; }
+  @media (max-width: 899px) {
+    .strip { grid-template-columns: 1fr; }
+    .strip p { min-height: 54px; justify-content: center; border: 0; }
+    .where { display: none !important; }
+    .acts a { flex: 1; min-height: 56px; padding: 0 10px; }
+    .acts a + a { border-top: 1px solid var(--line-strong); }
+    .turn { bottom: 126px; }
+  }
+  @media (max-aspect-ratio: 19/20) {
+    .turn { bottom: auto; top: 36.5svh; left: 0; right: 0; justify-content: center; }
+    h1 { top: calc(130px + 1svh); font-size: min(10.9vw, 7.4svh); max-width: 8.8em; padding: 0; }
+    .shade { background: linear-gradient(rgb(11 13 14 / .8), rgb(11 13 14 / .45) 34%, transparent 52%), linear-gradient(transparent 72%, rgb(11 13 14 / .8)); }
+  }
+
+  @media (max-aspect-ratio: 19/20) and (max-height: 720px) {
+    .turn { top: auto; bottom: 124px; justify-content: flex-end; right: var(--gutter); }
+    .turn span { display: none; }
+  }
+
+  /* ---- motto ---- */
+  .motto { padding: clamp(90px, 13vw, 210px) var(--gutter) clamp(90px, 13vw, 210px) calc(var(--gutter) + var(--rail)); }
+  .motto p { font: 400 clamp(34px, 8vw, 150px)/1 var(--display); text-transform: uppercase; letter-spacing: -.015em; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .motto { view-timeline: --motto; }
+      .motto span { animation: lightup linear both; animation-timeline: --motto; animation-range: cover calc(22% + var(--i) * 5%) cover calc(32% + var(--i) * 5%); }
+      @keyframes lightup { from { color: #3a4144; } }
+    }
+  }
+
+  /* ---- 1 tables ---- */
+  .hall { background: var(--ship-deep); }
+  header { display: grid; gap: 28px; }
+  .hall h2 { max-width: 14em; font-size: clamp(34px, 5.4vw, 88px); }
+  /* Column widths follow the real footprints, so every table shares one scale. */
+  .floor { display: grid; grid-template-columns: repeat(4, 92fr) 64fr; gap: clamp(12px, 1.5vw, 24px); margin: clamp(48px, 6vw, 96px) 0; align-items: center; }
+  .floor :global(svg) { filter: drop-shadow(0 12px 14px rgb(0 0 0 / .4)); }
+  .cap { font-weight: 600; font-size: 18px; border-top: 1px solid var(--line-strong); padding-top: 14px; }
+  .floor .nine { grid-column: 5; grid-row: 1 / 3; }
+  .cap { align-self: start; grid-column: 1 / 5; }
+  .cap:last-child { grid-column: 5; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-block: 1px solid var(--line); }
+  .facts div { padding: 26px 24px 30px; border-left: 1px solid var(--line); }
+  .facts div:first-child { border-left: 0; padding-left: 0; }
+  .facts dt { font-weight: 700; font-size: clamp(20px, 1.7vw, 26px); font-stretch: 112%; line-height: 1.2; margin-bottom: 8px; }
+  .facts dd { margin: 0; color: #bcc1be; }
+  @media (max-width: 899px) {
+    .floor { grid-template-columns: 1fr 1fr; }
+    .cap { grid-column: 1 / 3; grid-row: 5; }
+    .floor .nine { grid-column: 1; grid-row: 6; width: 69.6%; }
+    .cap:last-child { grid-column: 2; grid-row: 6; align-self: center; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts div, .facts div:first-child { padding: 20px 14px 22px; }
+    .facts div:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .facts div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+
+  /* ---- 2, 3 on the cloth ---- */
+  .cloth { background: radial-gradient(90% 60% at 60% 34%, #0f67ad, transparent), linear-gradient(var(--cloth), var(--cloth-deep)); border-block: 16px solid #17110d; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; padding-left: var(--rail); }
+  .split article { padding: clamp(64px, 8vw, 130px) var(--gutter); display: grid; justify-items: start; align-content: start; gap: 22px; }
+  .split article + article { border-left: 1px solid rgb(255 255 255 / .2); }
+  .split h2 { font-size: min(4vw, 74px); margin-top: 6px; }
+  .split .btn { margin-top: 10px; }
+  .wall { display: flex; gap: clamp(12px, 1.4vw, 22px); overflow-x: auto; padding: 0 var(--gutter) 22px calc(var(--gutter) + var(--rail)); scroll-snap-type: x proximity; scroll-padding-left: calc(var(--gutter) + var(--rail)); scrollbar-color: var(--white) rgb(0 0 0 / .25); }
+  .wall img { height: clamp(300px, 34vw, 520px); width: auto; max-width: none; object-fit: cover; flex: none; scroll-snap-align: start; display: block; border-radius: 3px; }
+  .wallcap { padding: 14px var(--gutter) clamp(56px, 6vw, 96px) calc(var(--gutter) + var(--rail)); font-weight: 550; }
+  @media (max-width: 899px) {
+    .split { grid-template-columns: 1fr; }
+    .split h2 { font-size: min(8.8vw, 72px); }
+    .split article + article { border-left: 0; border-top: 1px solid rgb(255 255 255 / .2); }
+  }
+
+  /* ---- 4 kitchen ---- */
+  .kitchen { overflow: hidden; display: grid; grid-template-columns: minmax(0, 46%) 1fr; min-height: 60vw; align-items: center; }
+  .order { position: relative; display: grid; gap: 24px; justify-items: start; }
+  .order ul { list-style: none; margin: 10px 0 0; padding: 0; width: 100%; border-bottom: 1px solid var(--line); }
+  .order li { display: grid; grid-template-columns: 1fr auto; padding: 15px 0 14px; border-top: 1px solid var(--line); align-items: baseline; }
+  .order b { font: 400 clamp(23px, 2.3vw, 36px)/1.1 var(--display); text-transform: uppercase; }
+  .order li span { grid-row: 2; color: var(--dim); }
+  .order em { font-style: normal; font-weight: 650; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .also { color: var(--dim); max-width: 32em; }
+  .pie { position: absolute; right: -19vw; top: 50%; width: 71vw; translate: 0 -50%; }
+  .pie img { display: block; width: 100%; height: auto; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .pie img { animation: turn linear both; animation-timeline: view(); }
+      @keyframes turn { from { rotate: 34deg; } to { rotate: -14deg; } }
+    }
+  }
+  @media (max-width: 899px) {
+    .kitchen { display: block; padding-top: 0; }
+    .pie { position: relative; right: auto; top: auto; translate: none; width: 128vw; margin: -14vw 0 -4vw -4vw; }
+  }
+
+  /* ---- 5 bar ---- */
+  .bar { position: relative; min-height: min(100svh, 1000px); display: grid; align-items: end; overflow: hidden; background: #0d0805; }
+  .bar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 78%; filter: contrast(1.06) saturate(1.1); }
+  .bar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--black), transparent 26%), linear-gradient(82deg, rgb(13 8 5 / .92) 8%, rgb(13 8 5 / .55) 40%, transparent 68%), linear-gradient(transparent 80%, rgb(13 8 5 / .8)); }
+  .pour .lead { max-width: 28em; }
+  .pour { position: relative; z-index: 1; padding: 46vh var(--gutter) clamp(56px, 6vw, 100px) calc(var(--gutter) + var(--rail)); display: grid; gap: 22px; }
+  @media (max-width: 899px) { .bar > img { height: 70%; } }
+
+  /* ---- 6 family ---- */
+  .family { background: linear-gradient(90deg, rgb(48 55 58 / .45), rgb(40 46 49 / .9) 55%), var(--brick) 0 0 / 480px; display: grid; grid-template-columns: 42fr 58fr; gap: clamp(32px, 5.5vw, 100px); align-items: center; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5.3; object-fit: cover; object-position: 50% 34%; border: clamp(8px, 1vw, 16px) solid #17110d; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 30px 60px rgb(0 0 0 / .45); }
+  figcaption { margin-top: 16px; font-weight: 600; }
+  .story { display: grid; gap: 26px; }
+  .story h2 { font-size: clamp(36px, 5.2vw, 88px); }
+  blockquote { margin: 0; display: grid; gap: 18px; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.55; max-width: 34em; }
+  .aside { max-width: 38em; padding-top: 24px; border-top: 1px solid var(--line-strong); color: #d3d4cd; }
+  @media (max-width: 899px) { .family { grid-template-columns: 1fr; } }
+
+  /* ---- 7 rules ---- */
+  .rules dl { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: clamp(32px, 6vw, 110px); margin: clamp(40px, 5vw, 80px) 0 0; }
+  .rules dl div { border-top: 1px solid var(--line); padding: 24px 0 30px; }
+  .rules dt { font-weight: 700; font-size: 21px; font-stretch: 108%; line-height: 1.3; margin-bottom: 6px; }
+  .rules dd { margin: 0; color: #bcc1be; max-width: 34em; }
+  @media (max-width: 760px) { .rules dl { grid-template-columns: 1fr; } }
+
+  /* ---- 8 visit ---- */
+  .night { height: clamp(260px, 40vw, 680px); padding-left: var(--rail); background: linear-gradient(#121415, #1b2a36 62%, #23292c 80%, #101213); }
+  .find { padding-top: clamp(40px, 5vw, 80px); background: #101213; display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(36px, 5vw, 80px); align-items: start; }
+  .addr { display: grid; gap: 24px; justify-items: start; }
+  .find h2 { font-size: clamp(36px, 5vw, 84px); }
+  table { width: 100%; border-collapse: collapse; font-size: clamp(18px, 1.5vw, 22px); }
+  caption { text-align: left; font-weight: 700; font-stretch: 112%; font-size: 1.2em; padding-bottom: 14px; }
+  th, td { text-align: left; padding: 15px 0; border-top: 1px solid var(--line); font-weight: 450; }
+  td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.today > * { font-weight: 700; color: var(--teal); }
+  iframe { grid-column: 1 / -1; width: 100%; height: clamp(280px, 30vw, 460px); border: 0; filter: invert(.9) hue-rotate(180deg) saturate(.55) contrast(.92); background: #ddd; }
+  .holiday { color: var(--dim); margin-top: 22px; }
+  @media (max-width: 899px) { .find { grid-template-columns: 1fr; } }
+</style>

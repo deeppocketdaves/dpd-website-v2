@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Ball from '../components/Ball.astro';
+import pizza from '../assets/pizza.webp';
+import { business as b } from '../data/business.js';
+import { menu } from '../data/menu.js';
+const [pies, ...rest] = menu;
+const money = (p?: string) => (p ? `$${p}` : '');
+---
+<Base title="Menu | Deep Pocket Dave's, Paducah KY" description="Hand made 12-inch pizzas, loaded fries, nachos, hot dogs and cold beer at Deep Pocket Dave's in Paducah. The kitchen is open whenever the bar is.">
+  <section class="band first">
+    <Image class="pie" src={pizza} alt="" widths={[600, 1000, 1500]} sizes="(max-width: 899px) 90vw, 60vw" loading="eager" />
+    <div class="intro">
+      <h1>Menu</h1>
+      <p class="lead">The kitchen is open whenever the bar is. Prices are card prices, and cash gets 3.75% off.</p>
+      <div class="pies">
+        <h2><Ball n={pies.ball} size={52} />{pies.title}</h2>
+        <p>{pies.note}</p>
+        <ul>{pies.items.map((i) => <li><b>{i.name}</b><em>{money(i.price)}</em><span>{i.desc}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <section class="band rest">
+    {rest.map((s) => (
+      <article>
+        <h2><Ball n={s.ball} size={44} />{s.title}</h2>
+        {s.note && <p>{s.note}</p>}
+        <ul>{s.items.map((i) => <li><b>{i.name}</b><em>{money(i.price)}</em>{i.desc && <span>{i.desc}</span>}</li>)}</ul>
+      </article>
+    ))}
+  </section>
+  <section class="band call-in">
+    <p class="lead">Questions about the menu? Call the bar.</p>
+    <a class="btn" href={`tel:${b.tel}`}>Call {b.phone}</a>
+  </section>
+</Base>
+<style>
+  :global(:root) { --rail: 0px !important; }
+  .first { padding-top: 190px; overflow: hidden; }
+  .first :global(.pie) { position: absolute; right: -16vw; top: 90px; width: 62vw; max-width: none; height: auto; rotate: 18deg; }
+  .intro { position: relative; width: min(100%, 540px); display: grid; gap: 22px; }
+  h1 { font-size: clamp(60px, 9vw, 148px); }
+  .pies { margin-top: 26px; }
+  h2 { display: flex; align-items: center; gap: 16px; font-size: clamp(25px, 2.7vw, 40px); line-height: 1.05; }
+  article p, .pies p { color: var(--dim); margin-top: 10px; }
+  ul { list-style: none; margin: 18px 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+  li { display: grid; grid-template-columns: 1fr auto; gap: 1px 24px; padding: 14px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  b { font-weight: 650; font-size: 19px; }
+  em { font-style: normal; font-weight: 650; font-variant-numeric: tabular-nums; }
+  span { color: var(--dim); font-size: 16.5px; max-width: 34em; }
+  .pies b { font: 400 26px/1.15 var(--display); text-transform: uppercase; }
+  .rest { background: var(--ship-deep); columns: 2; column-gap: clamp(40px, 7vw, 120px); }
+  article { break-inside: avoid; margin-bottom: 68px; }
+  .rest span { color: #b3b9b6; }
+  .call-in { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; padding-block: 64px; }
+  @media (max-width: 899px) {
+    .first { padding-top: 140px; }
+    .first :global(.pie) { width: 84vw; right: -47vw; top: 84px; }
+    .intro > h1 { font-size: min(15vw, 110px); }
+    .intro > .lead { max-width: 56vw; }
+    .pies { margin-top: 60px; }
+    .rest { columns: 1; }
+  }
+</style>

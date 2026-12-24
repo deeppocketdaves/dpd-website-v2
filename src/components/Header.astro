@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { business as b } from '../data/business.js';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const links = [
+  ['Tables', '/#hall'],
+  ['Leagues', '/#leagues'],
+  ['Tournaments', '/#tournaments'],
+  ['Food & drinks', '/menu/'],
+  ['Family', '/#family'],
+  ['Visit', '/#visit'],
+];
+---
+<header class="top" data-top>
+  <nav class="links" aria-label="Main">
+    {links.slice(0, 3).map(([t, h]) => <a href={base + h}>{t}</a>)}
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="sheet" data-burger>
+    <span></span><span></span><b class="sr">Open navigation</b>
+  </button>
+  <a class="logo" href={`${base}/`} aria-label={`${b.name}, home`}>
+    <Image src={logo} alt="" widths={[144, 288, 432]} sizes="144px" loading="eager" />
+  </a>
+  <nav class="links right" aria-label="More">
+    {links.slice(3).map(([t, h]) => <a href={base + h}>{t}</a>)}
+  </nav>
+  <a class="call" href={`tel:${b.tel}`} aria-label={`Call ${b.phone}`}>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.6 1.6a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 5.2 2 2 0 0 1 5 3Z" /></svg>
+    <span>{b.phone}</span>
+  </a>
+</header>
+<dialog class="sheet" id="sheet" aria-label="Navigation" data-sheet>
+  <button class="close" type="button" data-close>Close</button>
+  <nav>{links.map(([t, h]) => <a href={base + h}>{t}</a>)}</nav>
+</dialog>
+
+<script>
+  const top = document.querySelector<HTMLElement>('[data-top]')!;
+  const sheet = document.querySelector<HTMLDialogElement>('[data-sheet]')!;
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]')!;
+  const set = () => top.classList.toggle('stuck', scrollY > 60);
+  addEventListener('scroll', set, { passive: true });
+  set();
+  burger.addEventListener('click', () => { sheet.showModal(); burger.setAttribute('aria-expanded', 'true'); });
+  sheet.addEventListener('close', () => burger.setAttribute('aria-expanded', 'false'));
+  sheet.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a, [data-close]') || e.target === sheet) sheet.close();
+  });
+</script>
+
+<style>
+  .top {
+    position: fixed; inset: 0 0 auto; z-index: 20; height: 68px;
+    display: grid; grid-template-columns: 1fr 1fr auto; align-items: center;
+    padding: 0 var(--gutter) 0 calc(var(--gutter) + var(--rail)); gap: 28px;
+    transition: background-color .3s;
+  }
+  .top.stuck { background: #101213; box-shadow: 0 1px 0 var(--line); }
+  .links { display: flex; gap: clamp(18px, 2.2vw, 34px); }
+  .right { justify-content: flex-end; }
+  .links a, .call { text-decoration: none; font-weight: 550; font-size: 15.5px; padding: 12px 0; white-space: nowrap; }
+  .links a { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1.5px no-repeat; transition: background-size .25s; }
+  .links a:hover { background-size: 100% 1.5px; }
+  .call { display: flex; align-items: center; gap: 9px; padding-left: 28px; border-left: 1px solid var(--line-strong); font-variant-numeric: tabular-nums; }
+  .call:hover { color: var(--teal); }
+  .logo { position: absolute; left: 50%; top: 12px; translate: -50% 0; width: 138px; transition: width .35s cubic-bezier(.2,.8,.2,1), top .35s; border-radius: 50%; filter: drop-shadow(0 10px 22px rgb(0 0 0 / .55)); }
+  .logo img { width: 100%; height: auto; display: block; }
+  .stuck .logo { width: 92px; top: 8px; }
+  .burger { display: none; }
+  .sheet { border: 0; padding: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; background: #101213; color: var(--white); }
+  .sheet[open] { display: grid; align-content: center; padding: 88px var(--gutter) 40px; }
+  .sheet nav { display: grid; }
+  .sheet a { font: 400 min(8.6vw, 60px)/1 var(--display); text-transform: uppercase; text-decoration: none; padding: 15px 0; border-top: 1px solid var(--line); }
+  .sheet a:hover { color: var(--teal); }
+  .close { position: absolute; top: 12px; left: var(--gutter); min-height: 44px; background: none; border: 0; color: inherit; font: 600 16px var(--text); padding: 0; cursor: pointer; }
+  @media (max-width: 1099px) {
+    .top { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .links { display: none; }
+    .burger { display: grid; gap: 8px; align-content: center; width: 48px; height: 48px; margin-left: -10px; padding: 0 10px; background: none; border: 0; cursor: pointer; }
+    .burger span { height: 2px; background: var(--white); }
+    .call { justify-self: end; border: 0; padding: 12px 0 12px 12px; }
+    .logo { width: 108px; }
+    .stuck .logo { width: 76px; }
+  }
+  @media (max-width: 560px) { .call span { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .logo { transition: none; } }
+</style>

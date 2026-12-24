@@ -1,0 +1,19 @@
+{
+  "name": "deep-pocket-daves-v2",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/gravitas-one": "^5.3.1",
+    "astro": "^5.18.2",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  }
+}

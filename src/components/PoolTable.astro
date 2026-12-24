@@ -1,0 +1,49 @@
+---
+/** A table seen from above, drawn to scale (1 unit = 1 inch). */
+interface Props { feet: 7 | 9; seed: number; upright?: boolean }
+const { feet, seed, upright = false } = Astro.props;
+const [L, W] = feet === 9 ? [100, 50] : [78, 39];
+const rail = 6;
+let s = seed * 7919 + 13;
+const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const colors = ['#f1ead8', '#eeb20a', '#1746ad', '#c9201f', '#532591', '#e8650f', '#0f7443', '#7d1c24', '#131415'];
+const balls: { x: number; y: number; c: string }[] = [];
+const count = [16, 6, 9, 0, 11, 4, 8, 13, 7][seed % 9];
+if (seed % 9 === 0 || seed % 9 === 7) {
+  // racked and waiting
+  let i = 1;
+  for (let r = 0; r < 5; r++) for (let c = 0; c <= r; c++) balls.push({ x: L * 0.73 + r * 2.1, y: W / 2 + (c - r / 2) * 2.4, c: colors[(i++ * 5) % 8 + 1] });
+  balls.push({ x: L * 0.25, y: W / 2 + 2, c: colors[0] });
+} else {
+  let guard = 0;
+  while (balls.length < count && guard++ < 900) {
+    const x = 3 + rnd() * (L - 6), y = 3 + rnd() * (W - 6);
+    if (balls.every((b) => Math.hypot(b.x - x, b.y - y) > 4)) balls.push({ x, y, c: colors[balls.length % 9] });
+  }
+}
+const pockets = [[0, 0], [L / 2, -0.8], [L, 0], [0, W], [L / 2, W + 0.8], [L, W]];
+const box = [-rail - 1, -rail - 1, L + rail * 2 + 2, W + rail * 2 + 2];
+const view = upright ? [-(W + rail + 1), -rail - 1, box[3], box[2]] : box;
+const sights = [1, 2, 3, 5, 6, 7].map((i) => (i * L) / 8);
+const ends = [1, 2, 3].map((i) => (i * W) / 4);
+---
+<svg class="table" viewBox={view.join(' ')} aria-hidden="true">
+  <g transform={upright ? 'rotate(90)' : undefined}>
+  <rect x={-rail} y={-rail} width={L + rail * 2} height={W + rail * 2} rx="3.5" fill="#15110f" stroke="#3a322c" stroke-width=".4" />
+  <rect class="cloth" width={L} height={W} fill="#1180cf" />
+  <path d={`M0 0H${L}V${W}H0Z M1.8 1.8V${W - 1.8}H${L - 1.8}V1.8Z`} fill="#0b61a3" fill-rule="evenodd" />
+  {pockets.map(([x, y]) => <circle cx={x} cy={y} r="2.7" fill="#050606" />)}
+  {sights.map((x) => [-3.2, W + 3.2].map((y) => <path d={`M${x} ${y - 0.75}l.5.75-.5.75-.5-.75Z`} fill="#e9e2d2" />))}
+  {ends.map((y) => [-3.2, L + 3.2].map((x) => <path d={`M${x - 0.75} ${y}l.75.5.75-.5-.75-.5Z`} fill="#e9e2d2" />))}
+  {balls.map((b) => (
+    <g>
+      <circle cx={b.x + 0.35} cy={b.y + 0.5} r="1.15" fill="#04253f" opacity=".5" />
+      <circle cx={b.x} cy={b.y} r="1.13" fill={b.c} />
+      <circle cx={b.x - 0.35} cy={b.y - 0.4} r=".26" fill="#fff" opacity=".85" />
+    </g>
+  ))}
+  </g>
+</svg>
+<style>
+  .table { display: block; width: 100%; height: auto; }
+</style>
