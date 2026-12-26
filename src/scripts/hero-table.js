@@ -264,23 +264,43 @@ function buildTable(scene) {
   return bed;
 }
 
+// The cue's outline: radius at a distance d (inches) back from the tip. One
+// curve for the whole stick, so every part meets the next with no step.
+const CUE = { ferrule: 0.35, shaft: 1.35, joint: 29, wrap: 41, sleeve: 53, bumper: 57.4, end: 58 };
+function cueRadius(d) {
+  if (d < 0.14) return 0.25 * Math.sqrt(1 - (1 - d / 0.14) ** 2 * 0.75); // domed tip
+  if (d < CUE.joint) return 0.25 + 0.165 * Math.max(0, (d - 5) / (CUE.joint - 5)) ** 1.3; // slim, then opening up
+  const r = 0.415 + 0.215 * ((Math.min(d, CUE.bumper) - CUE.joint) / (CUE.bumper - CUE.joint));
+  return d <= CUE.bumper ? r : r * Math.sqrt(1 - ((d - CUE.bumper) / (CUE.end - CUE.bumper)) ** 2 * 0.6); // rounded bumper
+}
+
 function buildCue() {
   const cue = new THREE.Group();
-  const seg = (r0, r1, len, at, mat) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, len, 20), mat);
+  const mat = (color, roughness = 0.35, clearcoat = 0.6) => new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat, clearcoatRoughness: 0.2 });
+  const part = (from, to, material) => {
+    const steps = Math.max(8, Math.ceil(to - from));
+    const pts = Array.from({ length: steps + 1 }, (_, i) => {
+      const d = from + ((to - from) * i) / steps;
+      return new THREE.Vector2(cueRadius(d), d);
+    });
+    if (from === 0) pts.unshift(new THREE.Vector2(0, 0));
+    if (to === CUE.end) pts.push(new THREE.Vector2(0, to));
+    const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), material);
     m.rotation.z = Math.PI / 2; // lie along -x, tip at the origin
-    m.position.x = -(at + len / 2);
     m.castShadow = true;
     cue.add(m);
   };
-  const mat = (color, roughness = 0.35) => new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-  seg(0.25, 0.25, 0.3, 0, mat('#1d7fc4', 0.95));
-  seg(0.255, 0.255, 0.9, 0.3, mat('#f4efe2'));
-  seg(0.255, 0.42, 28, 1.2, mat('#d9b27a'));
-  seg(0.425, 0.425, 0.5, 29.2, mat('#c8c8c8', 0.2));
-  seg(0.425, 0.5, 11, 29.7, mat('#3a1a0c'));
-  seg(0.5, 0.56, 11, 40.7, mat('#101112', 0.8));
-  seg(0.56, 0.6, 6, 51.7, mat('#3a1a0c'));
+  const wood = mat('#3a1a0c');
+  const ring = mat('#c8c8c8', 0.2);
+  part(0, CUE.ferrule, mat('#1d7fc4', 0.95, 0));
+  part(CUE.ferrule, CUE.shaft, mat('#f4efe2'));
+  part(CUE.shaft, CUE.joint, mat('#d9b27a'));
+  part(CUE.joint, CUE.joint + 0.5, ring);
+  part(CUE.joint + 0.5, CUE.wrap, wood);
+  part(CUE.wrap, CUE.sleeve, mat('#101112', 0.8, 0));
+  part(CUE.sleeve, CUE.sleeve + 0.2, ring);
+  part(CUE.sleeve + 0.2, CUE.bumper, wood);
+  part(CUE.bumper, CUE.end, mat('#0b0b0b', 0.9, 0));
   cue.visible = false;
   return cue;
 }

@@ -80,16 +80,16 @@ const faqLd = {
   <section class="band hall" id="hall">
     <header>
       <Ball n={1} size={72} />
-      <h2>Nine tables, 75¢ a game</h2>
+      <h2>Nine tables, from {b.prices.sevenFootGame} a game</h2>
     </header>
     <div class="floor">
       {Array.from({ length: b.tables.sevenFoot }, (_, i) => <PoolTable feet={7} seed={i + 1} />)}
       <div class="nine"><PoolTable feet={9} seed={9} upright /></div>
-      <p class="cap">Eight 7-foot tables</p>
-      <p class="cap">One 9-footer</p>
+      <p class="cap">Eight 7-foot tables <span>{b.prices.sevenFootGame} a game or {b.prices.sevenFootHour} an hour</span></p>
+      <p class="cap">One 9-footer <span>{b.prices.nineFootHour} an hour</span></p>
     </div>
     <dl class="facts">
-      <div><dt>No hourly rate</dt><dd>You pay by the game, with no table minimum.</dd></div>
+      <div><dt>Game or hour</dt><dd>Smaller tables go either way. The big one is by the hour.</dd></div>
       <div><dt>House cues are free</dt><dd>Chalk too. Bring your own cue if you’d rather.</dd></div>
       <div><dt>Just walk in</dt><dd>Tables are first come, first served.</dd></div>
       <div><dt>Never played? Fine.</dt><dd>Ask a regular. They’re glad to show you.</dd></div>
@@ -126,9 +126,9 @@ const faqLd = {
     <div class="order">
       <Ball n={4} size={72} />
       <h2>Hand made pizza</h2>
-      <p class="lead">Twelve inches, made by hand in our own kitchen. It’s open whenever the bar is.</p>
+      <p class="lead">Fourteen inches, made by hand in our own kitchen. It’s open whenever the bar is.</p>
       <ul>
-        {pizzas.map((p) => <li><b>{p.name}</b><span>{p.desc}</span><em>${p.price}</em></li>)}
+        {pizzas.map((p) => <li><b>{p.name}</b><span>{p.desc}</span>{p.price && <em>${p.price}</em>}</li>)}
       </ul>
       <p class="also">There’s more where that came from: loaded fries and tots, nachos, walking tacos, chili dogs and pretzel bites.</p>
       <a class="btn" href={`${base}/menu/`}>See the full menu</a>
@@ -346,6 +346,7 @@ const faqLd = {
   .floor .nine { grid-column: 5; grid-row: 1 / 3; }
   .cap { align-self: start; grid-column: 1 / 5; }
   .cap:last-child { grid-column: 5; }
+  .cap span { display: block; margin-top: 4px; font-weight: 450; color: #bcc1be; }
   .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-block: 1px solid var(--line); }
   .facts div { padding: 26px 24px 30px; border-left: 1px solid var(--line); }
   .facts div:first-child { border-left: 0; padding-left: 0; }

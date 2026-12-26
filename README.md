@@ -12,7 +12,7 @@ npm run build     # writes the finished site to dist/
 
 | What | File |
 |---|---|
-| Hours, phone, address, table count, price per game | `src/data/business.js` |
+| Hours, phone, address, table count, table prices | `src/data/business.js` |
 | Menu and prices | `src/data/menu.js` |
 | House rules / FAQ | `src/data/faq.js` |
 | Leagues and tournaments wording, Dave's story, winners' photos | `src/pages/index.astro` |

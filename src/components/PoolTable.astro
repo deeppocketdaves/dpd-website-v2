@@ -18,7 +18,7 @@ if (seed % 9 === 0 || seed % 9 === 7) {
   let guard = 0;
   while (balls.length < count && guard++ < 900) {
     const x = 3 + rnd() * (L - 6), y = 3 + rnd() * (W - 6);
-    if (balls.every((b) => Math.hypot(b.x - x, b.y - y) > 4)) balls.push({ x, y, c: colors[balls.length % 9] });
+    if (balls.every((b) => Math.hypot(b.x - x, b.y - y) > 4)) balls.push({ x, y, c: colors[balls.length ? ((balls.length - 1) % 8) + 1 : 0] });
   }
 }
 const pockets = [[0, 0], [L / 2, -0.8], [L, 0], [0, W], [L / 2, W + 0.8], [L, W]];

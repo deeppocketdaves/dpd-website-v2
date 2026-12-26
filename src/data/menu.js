@@ -4,15 +4,13 @@
  */
 export const menu = [
   {
-    ball: 12,
-    title: '12" pizzas',
+    ball: 14,
+    title: '14" pizza',
     id: 'pizza',
     note: 'Made by hand.',
     items: [
-      { name: 'Bank Shot', desc: 'Sausage', price: '9.99' },
-      { name: 'Kick Shot', desc: 'Pepperoni', price: '9.99' },
-      { name: 'Combo Shot', desc: 'Sausage and pepperoni', price: '9.99' },
-      { name: 'Safety Shot', desc: 'Supreme', price: '10.99' },
+      { name: 'One topping', desc: 'Pick your favorite', price: '15.00' },
+      { name: 'Add-ons', desc: 'Build it up from there. Ask at the bar for toppings and prices.' },
     ],
   },
   {
@@ -23,7 +21,7 @@ export const menu = [
       { name: 'Pocket of Tots', desc: 'Crispy tater tots', price: '5.00' },
       { name: 'Pocket of Fries', desc: 'Golden French fries', price: '5.00' },
       { name: 'Cue Sticks', desc: '6 mozzarella sticks', price: '6.99' },
-      { name: '9 on the Snap', desc: '9 mini hot dogs', price: '6.99' },
+      { name: '9 on the Snap', desc: '9 mini corn dogs', price: '6.99' },
       { name: 'Deep Pocket Rollers', desc: '10 pizza rolls', price: '6.99' },
       { name: 'Pocket Pretzel Bites', desc: 'Pretzel bites with cheese sauce', price: '7.99' },
       { name: 'Rack Attack Poppers', desc: '6 jalapeño poppers with ranch', price: '8.99' },

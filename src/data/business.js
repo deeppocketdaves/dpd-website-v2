@@ -33,7 +33,7 @@ export const business = {
   ],
 
   tables: { sevenFoot: 8, nineFoot: 1 },
-  pricePerGame: '75¢',
+  prices: { sevenFootGame: '75¢', sevenFootHour: '$6', nineFootHour: '$8' },
 };
 
 export const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
